@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beamly: 3D printing tools</title>
+<meta name="claude:search" content="Tools for 3D printing: 3MF to STL conversion, stringing fixes, filament picker, print cost, temperature towers, lithophanes, hole compensation, shrinkage, and filament left on a spool. Enter your values and see the result.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f2f0;--vlak:#fff;--tekst:#111;--zacht:#5c5c60;--lijn:#d8d8d4;--accent:#111;--pei:#ffc83d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#09090a;--vlak:#151517;--tekst:#f2f2f0;--zacht:#a3a3a6;--lijn:#2d2d31;--accent:#ffc83d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#09090a;--vlak:#151517;--tekst:#f2f2f0;--zacht:#a3a3a6;--lijn:#2d2d31;--accent:#ffc83d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tekst);font:16px/1.55 Archivo,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 48px}
+h1{position:relative;overflow:hidden;margin:0 0 20px;padding:36px 24px 28px 76px;border-radius:24px;background:#0b0b0c;color:#fff;font:700 clamp(2.2rem,9vw,3.6rem)/1 Archivo,system-ui,sans-serif;letter-spacing:-.03em}
+h1::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(255,200,61,.55));clip-path:polygon(40px 50%,100% 0,100% 100%)}
+#lamp{position:absolute;z-index:1;left:18px;top:calc(50% - 22px);width:44px;height:44px;margin:0;padding:0;border-radius:50%;background:none;display:grid;place-items:center}
+#lamp::after{content:"";width:20px;height:20px;border-radius:50%;background:var(--pei);box-shadow:0 0 24px 8px rgba(255,200,61,.6)}
+#lamp[aria-pressed=false]::after{background:#3a3a3e;box-shadow:none}
+h1.uit::before{opacity:0}
+h1{isolation:isolate;text-shadow:0 2px 12px #0b0b0c}
+h2,h3,#menu strong{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.01em}
+h2{margin:0 0 6px}h3{margin:24px 0 10px;border-bottom:1px solid var(--lijn);padding-bottom:4px}
+p{color:var(--zacht);margin:0 0 16px}small{display:block;color:var(--zacht);margin:-4px 0 14px}
+a{color:var(--accent)}
+#units{display:flex;justify-content:flex-end;flex-wrap:wrap}
+#units button{margin:0;padding:6px 14px;background:var(--vlak);color:var(--zacht);border:1px solid var(--lijn);border-radius:0;font-size:.9rem}
+#units button:nth-child(odd){border-radius:99px 0 0 99px}#units button:nth-child(even){border-radius:0 99px 99px 0;margin-right:8px}
+#units button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--vlak)}
+nav{margin-bottom:12px}nav a{display:inline-block;padding:8px 18px;border:1px solid var(--lijn);border-radius:99px;background:var(--vlak);text-decoration:none;font-weight:600}
+#menu h2{margin:28px 0 10px;font-size:1.15rem}
+.groep{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+#menu a{display:block;padding:18px 20px;background:linear-gradient(115deg,var(--vlak) 70%,rgba(255,200,61,.22));color:var(--tekst);text-decoration:none;border:1px solid var(--lijn);border-radius:16px}
+#menu a:hover,#menu a:focus-visible{border-color:var(--pei);box-shadow:0 0 0 3px rgba(255,200,61,.45)}
+#menu strong{display:block;font-size:1.05rem;margin-bottom:4px}#menu span{color:var(--zacht);font-size:.95rem}
+section{background:var(--vlak);padding:24px 20px;border:1px solid var(--lijn);border-radius:20px}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+input,select,textarea{padding:9px 12px;font:inherit;background:var(--bg);color:inherit;border:1px solid var(--lijn);border-radius:10px}
+input{width:120px}select{max-width:60%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{margin-top:16px;padding:11px 22px;font:700 1rem Archivo,system-ui,sans-serif;background:var(--pei);color:#111;border:0;border-radius:99px;cursor:pointer}
+output{white-space:pre-line;display:block;margin-top:20px;padding:16px 18px;border-radius:14px;background:linear-gradient(100deg,rgba(255,200,61,.3),rgba(255,200,61,.07));border-left:4px solid var(--pei);font-size:1.25rem;font-weight:700}
+summary{cursor:pointer;margin-bottom:4px}
+.mat{border-top:1px solid var(--lijn);padding:12px 0}
+.mat.past{border-left:4px solid var(--pei);padding-left:12px}
+#check a{font-weight:700}
+html,body{height:100%}main{display:flex;flex-direction:column;min-height:100%;padding-bottom:16px}
+footer{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;border-top:1px solid var(--lijn);padding-top:14px;color:var(--zacht);font-size:.9rem}
+section{margin-bottom:32px}#menu{margin-bottom:32px}
+h1{border-radius:12px;text-shadow:none}
+h1::before{background:linear-gradient(100deg,transparent,rgba(255,200,61,.55))}
+#lamp::after{box-shadow:0 0 24px 8px rgba(255,200,61,.6)}
+#menu h2{font-size:1.05rem}
+#menu a{background:linear-gradient(115deg,var(--vlak) 70%,rgba(255,200,61,.22));border-radius:10px;padding:16px 18px}
+#menu a:hover,#menu a:focus-visible{border-color:var(--pei);box-shadow:0 0 0 3px rgba(255,200,61,.45),0 0 18px rgba(255,200,61,.35)}
+section{border-radius:12px}
+input,select,textarea{border-radius:7px}
+nav a,button{border-radius:8px}
+#units button:nth-child(odd){border-radius:8px 0 0 8px}#units button:nth-child(even){border-radius:0 8px 8px 0}
+output{background:linear-gradient(100deg,rgba(255,200,61,.25),rgba(255,200,61,.06));border:1px solid var(--lijn);border-left:4px solid var(--pei);border-radius:8px;font-size:1.15rem;font-weight:600}
+#lamp[aria-pressed=false]::after{box-shadow:none}
+#geheim{margin:0;padding:0 8px;background:none;color:var(--zacht);opacity:.35;font-size:1rem}
+#muis{position:fixed;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;pointer-events:none;z-index:20;background:radial-gradient(circle,rgba(255,200,61,.28),rgba(255,200,61,.1) 40%,transparent 70%)}
+body:has(h1.uit) #muis{display:none}
+main{max-width:960px}
+#menu{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
+.groep{grid-template-columns:1fr;gap:10px}
+#menu[hidden]{display:none}
+@media(max-width:620px){#menu{grid-template-columns:1fr}}
+.groep{grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu a{aspect-ratio:1;display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px;padding:14px;overflow-wrap:break-word}
+.groep{grid-template-columns:repeat(auto-fill,200px);gap:8px}
+#menu a{padding:12px}#menu strong{font-size:1.02rem}#menu span{flex:0 0 auto;font-size:.86rem;line-height:1.35}
+.groep{justify-content:center}
+#menu h2{text-align:center}
+#menu a{justify-content:center;align-items:center;text-align:center;gap:8px}
+#menu strong{font-size:1.35rem;line-height:1.2}#menu span{font-size:1rem}
+#menu svg{width:44px;height:44px;flex:none;fill:none;stroke:var(--pei);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(255,200,61,.5))}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) #menu svg{stroke:#b8860b}}
+:root[data-theme=light] #menu svg{stroke:#b8860b}
+#zicht{display:block;width:100%;height:320px;margin-top:16px;border:1px solid var(--lijn);border-radius:12px;background:#0b0b0c;touch-action:none;cursor:grab}#zichtvak small{margin:6px 0 0}
+main{max-width:1080px}
+section#tool{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start;background:none;border:0;padding:0}
+#tool h2{font-size:2rem;font-weight:800}
+.rechts{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--vlak);border:1px solid var(--lijn);border-radius:14px;overflow:hidden}
+.kop{position:relative;isolation:isolate;padding:28px 22px 16px;background:#0b0b0c;color:#fff;font-weight:600}
+.kop::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(255deg,rgba(255,200,61,.65),rgba(255,200,61,.05) 75%);clip-path:polygon(100% 10%,100% 75%,0 100%)}
+body:has(h1.uit) .kop::before{opacity:0}
+.inhoud{padding:0 22px 22px}
+#tool output{background:none;border:0;border-radius:0;padding:18px 0 4px;margin:0;font-size:1.35rem;font-weight:800;overflow-wrap:anywhere}
+#dl{width:100%}
+#velden{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}
+#velden h3{grid-column:1/-1}
+#tool label{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:16px;font-weight:600;font-size:.92rem}
+#tool label input,#tool label select{width:100%!important;max-width:100%;padding:12px 14px;background:var(--vlak);font-weight:400;font-size:1rem}
+#tool label small{margin:0;font-weight:400}
+#fotorij,#mfrij,#svgrij,#gc{border:1px dashed var(--zacht);border-radius:10px;padding:16px;margin-bottom:16px}
+#fotorij,#mfrij,#svgrij{display:flex}#tool #gc label,#tool #fotorij,#tool #mfrij,#tool #svgrij{margin-bottom:16px}
+#gc textarea{background:var(--vlak)}
+@media(max-width:780px){section#tool{grid-template-columns:minmax(0,1fr)}.rechts{position:static}}
+@media(max-width:420px){#velden{grid-template-columns:minmax(0,1fr)}}
+#tool output{font-size:1.15rem}
+</style>
+</head>
+<body>
+<div id="muis" aria-hidden="true" hidden></div>
+<main>
+<h1>Beamly<button id="lamp" type="button" aria-label="Lamp on or off" aria-pressed="true"></button></h1>
+<nav id="nav"><a href="#menu">Back to menu</a></nav>
+<div id="units"><button data-k="t">°C</button><button data-k="t" data-v="1">°F</button> <button data-k="l">mm</button><button data-k="l" data-v="1">inches</button></div>
+<div id="menu"></div>
+<section id="tool"><h2 id="titel"></h2><p id="uitleg"></p><div id="gc" hidden><label>G-code file<input type="file" id="gcfile" accept=".gcode,.gco,.g" style="width:220px"></label><textarea id="gctext" rows="3" style="width:100%" placeholder="Or paste your G-code here to fill in weight and print time"></textarea><small id="gcmsg" style="margin:4px 0 14px" aria-live="polite"></small></div><div id="sp" hidden><label>Spool brand<select id="spsel" style="max-width:65%"></select></label><small style="margin:-4px 0 14px">Pick a brand or type your own empty weight below. For a range the middle value is used. Source: <a href="https://www.printables.com/model/464663-empty-spool-weight-catalog" target="_blank" rel="noopener">Empty Spool Weight Catalog by Scuk</a>.</small></div><div id="velden"></div><label id="fotorij" hidden>Photo<input type="file" id="foto" accept="image/*" style="width:220px"></label><label id="mfrij" hidden>3MF file<input type="file" id="mfin" accept=".3mf" style="width:220px"></label><label id="svgrij" hidden>SVG or image<input type="file" id="svgin" accept="image/*,.svg" style="width:220px"></label><label id="txtrij" hidden>Text<input type="text" id="naam" maxlength="30" style="width:220px;padding:8px;font:inherit"></label><output id="uit" aria-live="polite"></output><button id="dl" hidden>Download STL</button><div id="check" hidden><h3>Always check the G-code in a viewer before printing</h3><p>Online: <a href="http://gcode.ws/" target="_blank" rel="noopener">gcode.ws</a> (runs in your browser).</p><p>You can also do it in your slicer: in PrusaSlicer use File &gt; G-code preview; in OrcaSlicer or Cura, open or drag in the .gcode file and go to the preview.</p><p>Check that the model sits on the bed, the layers look complete and the temperatures and bed size match your printer.</p></div><div id="zichtvak" hidden><canvas id="zicht" aria-label="3D preview"></canvas><small id="zichtmsg">Preview: drag to rotate, scroll to zoom.</small></div><div id="legenda" hidden></div></section>
+<footer><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a><span>Sources:</span><a href="https://www.printables.com/model/464663-empty-spool-weight-catalog" target="_blank" rel="noopener">Spool weights (Scuk)</a><a href="https://www.prusa3d.com/p/prusa-lineup-upgrade/" target="_blank" rel="noopener">Prusa</a><a href="https://github.com/101arrowz/fflate" target="_blank" rel="noopener">fflate</a><a href="http://gcode.ws/" target="_blank" rel="noopener">gcode.ws</a><button id="geheim" type="button" aria-label="Secret button">·</button></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script>
+const nl=(n,d=2)=>n.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const D='Direct drive',B='Bowden';
+const PR={'Creality Ender 3 / V2':[220,220,B],'Creality Ender 3 S1':[220,220,D],'Creality Ender 3 V3 SE':[220,220,D],'Creality Ender 5 Plus':[350,350,B],'Creality CR-10':[300,300,B],'Creality K1':[220,220,D],'Creality K1 Max':[300,300,D],'Prusa MK3S+':[250,210,D],'Prusa MK4 / MK4S':[250,210,D],'Prusa MINI+':[180,180,B],'Prusa MK3.5 / MK3.9':[250,210,D],'Prusa CORE One / One+':[250,220,D],'Prusa CORE One L / L+':[300,300,D],'Prusa XL / XL+ (tool 1)':[360,360,D,'T0'],'Anycubic Kobra 2':[220,220,D],'Anycubic Kobra 2 Max':[420,420,D],'Elegoo Neptune 4':[225,225,D],'Elegoo Neptune 4 Max':[420,420,D],'Sovol SV06':[220,220,D],'Sovol SV08':[350,350,D],'Artillery Sidewinder X2':[300,300,D]};
+const norm=w=>{const p=PR[w[1]];return [w[0],p?p[2]:w[6],...w.slice(2,6),p?p[0]:w[7],p?p[1]:w[8],p?.[3]]};
+const tools={
+snap:{naam:'Snap-fit',kort:'How deep can your click hook be?',uitleg:'For a straight cantilever arm. The STL holds a test clip and a catch: print both flat, so the layers run along the arm.',
+ velden:[['Filament',['Choose a filament','PLA','PETG','ABS','ASA','PA (nylon)','PC']],['Arm length (mm)',15],['Arm thickness (mm)',2],['Arm width (mm)',6]],
+ reken:w=>{if(!REK[w[0]])return 'Choose a filament';const y=snapY(w);return y?`Maximum hook depth: ${nl(y)} mm\nRecommended (with margin): ${nl(y*.8)} mm`:'Use a length from 5 to 60 mm, thickness 0.8 to 6 mm and width 2 to 30 mm'}},
+tol:{naam:'Tolerance test',kort:'See which clearance your printer can handle.',uitleg:'A plate with five square holes and one pin. Print both, then find the tightest hole the pin still fits in. Clearance is per side.',
+ velden:[['Pin size (mm)',10],['Plate height (mm)',5]],
+ reken:([p,h])=>p>=5&&p<=25&&h>=2&&h<=20?`Holes, left to right, clearance per side:\n${SPEL.map(c=>nl(c)+' mm').join(', ')}`:'Use a pin from 5 to 25 mm and a height from 2 to 20 mm'},
+droog:{naam:'Drying times',kort:'How to dry each filament.',uitleg:'Typical values. Check the label of your filament, and whether your spool can take the heat.',
+ velden:[['Filament',['Choose a filament','PLA','PETG','ABS','ASA','TPU','PA (nylon)','PC','PA-CF']]],
+ reken:([f])=>{const v={PLA:['45','4–6'],PETG:['65','4–6'],ABS:['80','2–4'],ASA:['80','2–4'],TPU:['50','4–6'],'PA (nylon)':['80','8–12'],PC:['90','6–8'],'PA-CF':['80','8–12']}[f];
+  return v?`Temperature: ${v[0]} °C\nTime: ${v[1]} hours\n\nSigns of wet filament: popping or hissing, extra stringing, a rough or dull surface.\nKeep dry filament in a closed box or bag with silica gel.`:'Choose a filament'}},
+svg:{naam:'SVG to STL',kort:'Turn a logo or drawing into a 3D shape.',uitleg:'Choose an SVG, PNG or JPG. Dark areas become solid; light and transparent areas stay empty. Works best with a logo or drawing with strong contrast; for photos use the Lithophane maker.',
+ velden:[['Width (mm)',60],['Thickness (mm)',3]],
+ reken:([b,h])=>!(b>0&&b<=400&&h>0)?'Check your sizes':plaatje?'Ready to download':fout2||'Choose an SVG or image'},
+plaat:{naam:'Name plate',kort:'Name plate or keychain with your own text.',uitleg:'Type your text and download the STL. For two colours, add a filament change in your slicer where the letters start.',
+ velden:[['Width (mm)',80],['Plate thickness (mm)',2],['Letter height (mm)',1.5],['Keyring hole',['No','Yes']]],
+ reken:([b,d,h])=>!(b>=20&&b<=400&&d>0&&h>0)?'Use a width of at least 20 mm':document.getElementById('naam').value.trim()?`Ready to download. Letters start at ${nl(d,1)} mm`:'Type your text'},
+insert:{naam:'Heat-set inserts',kort:'Hole size, depth and iron temperature.',uitleg:'For brass heat-set inserts. Sizes differ per brand, so compare with the datasheet of your inserts and try one in a test piece first.',
+ velden:[['Insert size',['Choose a size','M2','M2.5','M3','M4','M5','M6']],['Filament',['PLA','PETG','ABS/ASA','PA or PC']]],
+ reken:([m,f])=>{const v={M2:[3.2,4,1.3],'M2.5':[4,5.7,1.6],M3:[4,5.7,1.6],M4:[5.6,8.1,2.1],M5:[6.4,9.5,2.6],M6:[8,12.7,3.3]}[m];if(!v)return 'Choose a size';
+  return `Hole diameter: ${nl(v[0],1)} mm\nHole depth: at least ${nl(v[1]+1,1)} mm (insert ${nl(v[1],1)} mm)\nWall around the hole: at least ${nl(v[2],1)} mm\nSoldering iron: ${{PLA:'200–230',PETG:'230–250','ABS/ASA':'250–270','PA or PC':'270–290'}[f]} °C\n\nPush in slowly and straight, without force. Stop just before flush, then press flat with something flat and metal.`}},
+iron:{naam:'Ironing test',kort:'Find the flow and speed for a smooth top surface.',uitleg:'Creates G-code for 9 squares with different ironing settings (0.4 mm nozzle, 1.75 mm filament, Marlin or Klipper, origin front left, no bed levelling step). Print it, pick the smoothest square and use those values in your slicer. Unzip the download to get the .gcode file. Do not use it on Bambu Lab or delta printers.',
+ velden:[['Filament',['PLA','PETG','ABS','ASA']],['Printer',['Choose your printer',...Object.keys(PR),'Custom']],['Lowest ironing flow (%)',10],['Highest ironing flow (%)',30],['Lowest ironing speed (mm/s)',15],['Highest ironing speed (mm/s)',45],['Extruder',['Direct drive','Bowden']],['Bed width (mm)',220],['Bed depth (mm)',220]],
+ reken:w=>{document.querySelectorAll('#velden label').forEach((l,i)=>{if(i>5)l.hidden=w[1]!=='Custom'});const fout=ironFout(w);if(fout)return fout;const [fl,sp]=ironStappen(w);
+  return `Left to right, flow: ${fl.join('%, ')}%\nFront to back, speed: ${sp.join(', ')} mm/s`}},
+string:{naam:'Stringing fixer',kort:'Starting settings and a test print against strings.',uitleg:'Change one thing at a time and reprint the two-tower test.',
+ velden:[['Filament',['PLA','PETG','ABS/ASA','TPU']],['Extruder',['Direct drive','Bowden']]],
+ reken:([f,e])=>`1. Dry the filament (${{PLA:'45 °C',PETG:'65 °C','ABS/ASA':'80 °C',TPU:'50 °C'}[f]}, 4–6 h).\n2. Lower the nozzle temperature in 5 °C steps.\n3. Retraction: start at ${e==='Bowden'?'5 mm, 45 mm/s; go up to 7 mm':'0.8 mm, 35 mm/s; go up to 2 mm'}${f==='TPU'?' (keep it low and slow for TPU)':''}.\n4. Raise travel speed to 150 mm/s or more if your printer can.`},
+mf:{naam:'3MF to STL',kort:'Convert a 3MF file in your browser.',uitleg:'Choose a 3MF file. All objects are combined into one STL; colours and print settings are not kept.',velden:[],
+ reken:()=>mesh?`${mesh.n} triangles ready to download`:fout||'Choose a 3MF file'},
+keuze:{naam:'Filament picker',kort:'Which filament suits your part?',uitleg:'Choose what the part has to do. A rule of thumb: check the datasheet of your brand.',
+ velden:[['The part is for',['Decoration or prototype','Outdoors in sun and rain','Inside a car or near heat','Clips, hinges, functional parts','Flexible parts','High load and wear']]],
+ reken:([u])=>({'Decoration or prototype':'Best: PLA (easy, sharp detail).\nAlternative: PETG.\nAvoid: ABS, more effort for no gain.',
+ 'Outdoors in sun and rain':'Best: ASA (UV resistant, about 95 °C).\nAlternative: PETG.\nAvoid: PLA and ABS.',
+ 'Inside a car or near heat':'Best: ASA or ABS (about 95 °C).\nHotter: PC or PA-CF.\nAvoid: PLA, softens around 55 °C.',
+ 'Clips, hinges, functional parts':'Best: PETG (tough, slightly flexible).\nStronger: PA (nylon), keep it dry.\nAvoid: PLA, can creep or snap.',
+ 'Flexible parts':'Best: TPU 95A.\nSofter: TPU 85A, harder to print.',
+ 'High load and wear':'Best: PA-CF (hardened nozzle needed).\nAlternative: PA or PC.\nAvoid: PLA.'})[u]},
+spoel:{naam:'Filament on spool',kort:'How many metres are left?',uitleg:'Weigh the spool with filament and enter the empty spool weight too. Density: PLA 1.24, PETG 1.27, ASA 1.07 g/cm³.',
+ velden:[['Spool with filament (g)',650],['Empty spool (g)',200],['Density (g/cm³)',1.24],['Filament diameter (mm)',1.75]],
+ reken:([v,l,d,m])=>v>=l&&d>0&&m>0?`${nl(v-l,0)} g left, about ${nl((v-l)/(d*Math.PI*(m/2)**2),0)} m`:'Check your values'},
+litho:{naam:'Lithophane maker',kort:'Turn a photo into a lithophane STL.',uitleg:'Choose a photo, then download the STL. Print it standing upright, with 100% infill, in white filament.',
+ velden:[['Width (mm)',100],['Thinnest (mm)',0.8],['Thickest (mm)',3]],
+ reken:([w,a,b])=>!(w>0&&a>0&&b>a)?'Check your sizes':foto?'Ready to download':'Choose a photo first'},
+kosten:{naam:'Print cost',kort:'Cost of your print and a selling price.',uitleg:'Material plus electricity. Your slicer shows the weight.',
+ velden:[['Print weight (g)',50,'Slice the model; the preview shows filament used in grams (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura). Include supports and purge.','Material'],['Price per kg (€)',22,'Your order or the shop page. For a 750 g spool: price ÷ 0.75.'],['Print time (hours)',3,'The estimate after slicing, next to the weight. 2 h 30 min is 2.5.','Printer'],['Filament',['Choose a filament','PLA','PETG','ABS/ASA'],'Fills in a typical power: PLA about 110 W, PETG about 130 W, ABS/ASA about 180 W. You can still change it.'],['Average power (W)',120,'Best: a plug-in energy meter. Read the kWh after a print, then kWh ÷ hours × 1000 = watts. The rating on the power supply is a maximum, not the average.'],['Electricity price per kWh (€)',0.30,'Your energy contract, annual bill or supplier app. Use the all-in price including taxes.','Electricity'],['Machine wear (€ per hour)',0.2,'Nozzles, build plate and repairs.','Selling price'],['Failed prints (%)',10,'Share of prints that go wrong.'],['Hands-on time (min)',10,'Preparing, removing supports, finishing.'],['Hourly rate (€)',15],['Packaging and other costs (€)',0],['Marketplace fee (%)',0,'Check the fees of your sales platform.'],['Profit margin (%)',30,'Share of the selling price that is profit.']],
+ reken:([g,p,u,,w,k,slijt,mis,min,uur,pak,fee,marge])=>{if(fee+marge>=100)return 'Fee plus margin must stay under 100%';
+  const mat=g*p/1000,stroom=u*w/1000*k,sl=u*slijt,fout=(mat+stroom+sl)*mis/100,werk=min/60*uur,totaal=mat+stroom+sl+fout+werk+pak,prijs=totaal/(1-(fee+marge)/100),e=x=>'€ '+nl(x);
+  return `Selling price: ${e(prijs)}\nProfit: ${e(prijs*marge/100)}\nTotal cost: ${e(totaal)}\n\nMaterial ${e(mat)}\nPower ${e(stroom)}\nMachine wear ${e(sl)}\nFailed prints ${e(fout)}\nLabour ${e(werk)}\nPackaging ${e(pak)}\nMarketplace fee ${e(prijs*fee/100)}`}},
+gat:{naam:'Hole compensation',kort:'Get holes that print at the right size.',uitleg:'Printed holes usually come out small. Print a test hole, measure it and enter the values.',
+ velden:[['Test hole in CAD (mm)',5],['Measured test hole (mm)',4.7],['Hole size you need (mm)',8]],
+ reken:([c,g,w])=>g>0&&w>0&&w+c-g>0?`Draw the hole at ${nl(w+c-g)} mm`:'Check your values'},
+temptower:{naam:'Temp tower',kort:'Get ready-to-print G-code for a temperature test.',uitleg:'Creates G-code with the temperature changes built in (0.4 mm nozzle, 1.75 mm filament, Marlin or Klipper, origin front left). The download is a zip: unzip it to get the .gcode file. Check it in a G-code viewer and watch the first print. The file has no bed levelling step. Bambu Lab and delta printers are not listed: they need their own start code, so do not use this file on them.',
+ velden:[['Filament',['PLA','PETG','ABS','ASA','TPU']],['Printer',['Choose your printer',...Object.keys(PR),'Custom']],['Bottom temperature (°C)',230],['Top temperature (°C)',190],['Step (°C)',5],['Gap between pillars (mm)',30],['Extruder',['Direct drive','Bowden']],['Bed width (mm)',220],['Bed depth (mm)',220]],
+ reken:w=>{document.querySelectorAll('#velden label').forEach((l,i)=>{if(i>5)l.hidden=w[1]!=='Custom'});if(w[1]==='Choose your printer')return 'Choose your printer';const t=temps(w.slice(2,5));if(!t)return 'Use a step above 0 and at most 15 floors';const fout=controle(norm(w),t);return fout||t.map((c,i)=>`${i?'From '+(1+10*i)+' mm':'Start'}: ${Math.round(c)} °C`).join('\n')}},
+krimp:{naam:'Shrinkage',kort:'Get the scale for your filament.',uitleg:'Choose your filament and enter the size of your part.',
+ velden:[['Filament',['Choose a filament','PLA','PETG','ABS','ASA','TPU','PA (nylon)','PC','PA-CF']],['Size of your part (mm)',100,'Where to find it: click the model in your slicer (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura); the size in X, Y and Z is shown in the scale or object info panel. In CAD such as Fusion, use Inspect > Measure. Enter the dimension that matters most, usually the longest one.']],
+ reken:([f,c])=>{const v={PLA:[.3,.2,.5],PETG:[.4,.3,.6],ABS:[.8,.7,1],ASA:[.6,.4,.8],TPU:[1,.8,1.5],'PA (nylon)':[1.5,1,2],PC:[.7,.6,.8],'PA-CF':[.4,.2,.6]}[f];if(!v)return 'Choose a filament';
+  const x=p=>100/(1-p/100);return `Scale X, Y and Z to ${nl(x(v[0]))}%\nModel size: ${nl(c*x(v[0])/100)} mm\nExpected range: ${nl(x(v[1]))}% to ${nl(x(v[2]))}%`}},
+};
+function temps([a,b,d]){const n=d>0?Math.floor(Math.abs(a-b)/d+1e-9)+1:0;return n>0&&n<=15?Array.from({length:n},(_,i)=>a+Math.sign(b-a)*d*i):null}
+const FIL={PLA:[230,190,60,100],PETG:[260,220,80,40],ABS:[260,230,100,0],ASA:[270,240,100,10],TPU:[240,210,50,50]};
+const ironStappen=w=>[[w[2],(w[2]+w[3])/2,w[3]],[w[4],(w[4]+w[5])/2,w[5]]].map(r=>r.map(x=>Math.round(x*10)/10));
+function ironFout(w){const n=norm(w),[,,a,b,c,d]=w;
+ if(w[1]==='Choose your printer')return 'Choose your printer';
+ if(!(a>0&&b>=a&&b<=60))return 'Use a flow between 1 and 60%, lowest first';
+ if(!(c>=5&&d>=c&&d<=150))return 'Use a speed between 5 and 150 mm/s, lowest first';
+ if(!(n[6]>=110&&n[7]>=110))return 'The test needs a bed of at least 110 mm';return ''}
+function ironGcode(w){const [f,e,,,,,bx,by,tool]=norm(w),[a,b,bed,fan]=FIL[f],temp=Math.round((a+b)/2),r=e==='Bowden'?5:0.8,[fl,sp]=ironStappen(w);
+ const L=0.45,H=0.2,A=Math.PI*0.875**2,S=25,o=[];let px=0,py=0;
+ const n=v=>v.toFixed(3);
+ const ga=(x,y)=>{o.push(`G1 E-${r} F2100`,`G0 X${n(x)} Y${n(y)} F7200`,`G1 E${r} F2100`);px=x;py=y};
+ const lijn=(x,y,v,br=L)=>{o.push(`G1 X${n(x)} Y${n(y)} E${(Math.hypot(x-px,y-py)*br*H/A).toFixed(5)} F${Math.round(v*60)}`);px=x;py=y};
+ const plek=[0,1,2].flatMap(j=>[0,1,2].map(i=>[(bx-91)/2+i*33,(by-91)/2+j*33,i,j]));
+ o.push(`; Beamly ironing test, ${f}`,'G21','G90','M83',`M140 S${bed}`,`M104 S${temp}`,'G28','M420 S1',...(tool?[tool]:[]),`M190 S${bed}`,`M109 S${temp}`,'G92 E0','M107',
+  'G1 Z0.3 F600','G0 X5 Y5 F6000','G1 X5 Y100 E9 F1200','G1 Z2 F600');
+ for(let l=1;l<=5;l++){o.push(`G1 Z${n(l*H)} F600`);if(l===2)o.push(`M106 S${Math.round(fan*2.55)}`);const v=l===1?20:40;
+  for(const [x,y] of plek){for(const i of [L/2,L*1.5]){ga(x+i,y+i);lijn(x+S-i,y+i,v);lijn(x+S-i,y+S-i,v);lijn(x+i,y+S-i,v);lijn(x+i,y+i,v)}
+   for(let k=0,q=L*2.25;q<S-L*2;q+=L,k++){const p=x+L*2,t=x+S-L*2;ga(k%2?t:p,y+q);lijn(k%2?p:t,y+q,v)}}}
+ for(const [x,y,i,j] of plek){o.push(`; ironing flow ${fl[i]}% speed ${sp[j]} mm/s`);ga(x+0.3,y+0.3);
+  for(let k=0,q=0.3;q<=S-0.3;q+=0.1,k++){const eind=k%2?y+0.3:y+S-0.3;if(k){o.push(`G1 X${n(x+q)} F${Math.round(sp[j]*60)}`);px=x+q}lijn(x+q,eind,sp[j],0.1*fl[i]/100)}}
+ o.push(`G1 E-${r} F2100`,'G0 Z20 F600','M104 S0','M140 S0','M107','G0 X0 Y'+(by-10)+' F6000','M84');
+ return o.join('\n')+'\n'}
+let plaatje=null,fout2='',drempel=230;
+function hoogteStl(W,H,s,h){const o=[],v=(i,j,z)=>`vertex ${(i*s).toFixed(3)} ${((H-j)*s).toFixed(3)} ${z.toFixed(3)}\n`;
+ const quad=(a,b,c,d)=>{for(const t of [[a,b,c],[a,c,d]])o.push('facet normal 0 0 0\nouter loop\n'+t.join('')+'endloop\nendfacet\n')};
+ const at=(i,j)=>i<0||j<0||i>=W||j>=H?0:h[j*W+i],lv=[...new Set([0,...h])].sort((a,b)=>a-b);
+ const wand=(i1,j1,i2,j2,laag,hoog)=>{for(let k=1;k<lv.length;k++)if(lv[k]>laag&&lv[k]<=hoog)quad(v(i1,j1,lv[k-1]),v(i2,j2,lv[k-1]),v(i2,j2,lv[k]),v(i1,j1,lv[k]))};
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const z=at(i,j);if(!z)continue;
+  quad(v(i,j+1,z),v(i+1,j+1,z),v(i+1,j,z),v(i,j,z));quad(v(i,j,0),v(i+1,j,0),v(i+1,j+1,0),v(i,j+1,0));
+  wand(i,j+1,i+1,j+1,at(i,j+1),z);wand(i+1,j,i,j,at(i,j-1),z);wand(i,j,i,j+1,at(i-1,j),z);wand(i+1,j+1,i+1,j,at(i+1,j),z)}
+ return 'solid m\n'+o.join('')+'endsolid m\n'}
+const doek=(W,H)=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d')};
+function svgStl([b,d]){const W=300,H=Math.max(1,Math.round(W*plaatje.height/plaatje.width)),g=doek(W,H);g.drawImage(plaatje,0,0,W,H);const p=g.getImageData(0,0,W,H).data;
+ return hoogteStl(W,H,b/W,Array.from({length:W*H},(_,k)=>p[k*4+3]>128&&.299*p[k*4]+.587*p[k*4+1]+.114*p[k*4+2]<drempel?d:0))}
+function plaatStl([b,d,hl,oog]){const tekst=document.getElementById('naam').value.trim(),W=300,s=b/W,rand=4/s,extra=oog==='Yes'?9/s:0;
+ const m=doek(1,1);m.font='bold 100px Arial, sans-serif';const f=Math.min(100*(W-2*rand-extra)/m.measureText(tekst).width,30/s),H=Math.round(Math.max(f*1.2+2*rand,12/s)),g=doek(W,H);
+ g.font=`bold ${f}px Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(tekst,extra+(W-extra)/2,H/2);const p=g.getImageData(0,0,W,H).data,r=3/s;
+ return hoogteStl(W,H,s,Array.from({length:W*H},(_,k)=>{const x=k%W+.5,y=Math.floor(k/W)+.5,dx=Math.max(r-x,x-(W-r),0),dy=Math.max(r-y,y-(H-r),0);
+  if(Math.hypot(dx,dy)>r||(extra&&Math.hypot(x-6/s,y-H/2)<2.5/s))return 0;return p[k*4+3]>128?d+hl:d}))}
+document.getElementById('naam').oninput=()=>huidig();
+document.getElementById('svgin').onchange=async e=>{const f=e.target.files[0];plaatje=null;fout2='';if(f)try{
+ if(!/svg/i.test(f.type+f.name)){plaatje=await createImageBitmap(f);drempel=140}else{drempel=230;
+ const x=new DOMParser().parseFromString(await f.text(),'image/svg+xml'),el=x.documentElement,vb=(el.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+ const bw=vb[2]||parseFloat(el.getAttribute('width'))||300,bh=vb[3]||parseFloat(el.getAttribute('height'))||300;
+ if(!el.getAttribute('viewBox'))el.setAttribute('viewBox',`0 0 ${bw} ${bh}`);el.setAttribute('width',1000);el.setAttribute('height',1000*bh/bw);
+ const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(x));await im.decode();plaatje=im}}catch{fout2='Could not read this file. Use SVG, PNG or JPG.'}huidig()};
+const SPEL=[.1,.15,.2,.3,.4];
+function tolStl([p,h]){const F=['0 2 1','0 3 2','4 5 6','4 6 7','0 1 5','0 5 4','1 2 6','1 6 5','2 3 7','2 7 6','3 0 4','3 4 7'],o=[];
+ const doos=(x,y,b,d,h)=>{const v=[0,h].flatMap(z=>[[x,y],[x+b,y],[x+b,y+d],[x,y+d]].map(([a,c])=>`vertex ${a.toFixed(3)} ${c.toFixed(3)} ${z}\n`));
+  for(const f of F)o.push('facet normal 0 0 0\nouter loop\n'+f.split(' ').map(i=>v[i]).join('')+'endloop\nendfacet\n')};
+ const m=4,D=p+.8+2*m;let x=0;
+ for(const c of SPEL){const g=p+2*c,rest=(D-g)/2;doos(x,0,m,D,h);x+=m;doos(x,0,g,rest,h);doos(x,rest+g,g,rest,h);x+=g}
+ doos(x,0,m,D,h);doos(0,-p-5,p,p,h+5);return 'solid t\n'+o.join('')+'endsolid t\n'}
+const REK={PLA:.015,PETG:.03,ABS:.025,ASA:.025,'PA (nylon)':.04,PC:.03};
+const snapY=([f,L,t,b])=>REK[f]&&L>=5&&L<=60&&t>=.8&&t<=6&&b>=2&&b<=30?2/3*REK[f]*L*L/t:0;
+function snapStl(w){const [,L,t,b]=w,y=.8*snapY(w),o=[];
+ const tri=(...p)=>o.push('facet normal 0 0 0\nouter loop\n'+p.map(q=>'vertex '+q.map(n=>n.toFixed(3)).join(' ')+'\n').join('')+'endloop\nendfacet\n');
+ const prisma=(q,z0,z1)=>{const o0=q.map(([x,v])=>[x,v,z0]),o1=q.map(([x,v])=>[x,v,z1]);
+  for(let i=1;i<q.length-1;i++){tri(o1[0],o1[i],o1[i+1]);tri(o0[0],o0[i+1],o0[i])}
+  q.forEach((_,i)=>{const j=(i+1)%q.length;tri(o0[i],o0[j],o1[j]);tri(o0[i],o1[j],o1[i])})};
+ const doos=(x0,y0,x1,y1,z0,z1)=>prisma([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],z0,z1);
+ doos(-8,-y-2,0,t+y+2,0,b);doos(0,0,L,t,0,b);prisma([[L,0],[L+2*y+1,0],[L+2*y+1,t],[L,t+y]],0,b);
+ const dy=t+2*y+14,len=L-.3;
+ doos(0,dy-y-4,len,dy-y-.2,0,b+1);doos(0,dy+t+.2,len,dy+t+y+4,0,b+1);doos(0,dy-y-.2,len,dy+t+.2,0,1);
+ return 'solid s\n'+o.join('')+'endsolid s\n'}
+function controle(w,t){const [,,,,,gap,bx,by]=w;
+ if(t.some(c=>c<150||c>300))return 'Keep temperatures between 150 and 300 °C';
+ if(!(gap>=5&&gap<=80))return 'Use a gap from 5 to 80 mm';
+ if(!(bx>=gap+48&&by>=40))return 'The tower does not fit on this bed';return ''}
+function gcode(w){const [f,e,,,,gap,bx,by]=w,t=temps(w.slice(2,5)),[,,bed,fan]=FIL[f],r=e==='Bowden'?5:0.8;
+ const x0=(bx-(20+gap+8))/2,y0=(by-10)/2,L=0.45,H=0.2,k=L*H/(Math.PI*0.875**2),o=[];let px=0,py=0,v=20;
+ const n=a=>a.toFixed(3);
+ const ga=(x,y)=>{o.push(`G1 E-${r} F2100`,`G0 X${n(x)} Y${n(y)} F7200`,`G1 E${r} F2100`);px=x;py=y};
+ const lijn=(x,y,s=v)=>{o.push(`G1 X${n(x)} Y${n(y)} E${(Math.hypot(x-px,y-py)*k).toFixed(5)} F${s*60}`);px=x;py=y};
+ const rand=(x,y,b,d)=>{for(const i of [L/2,L*1.5]){ga(x+i,y+i);lijn(x+b-i,y+i);lijn(x+b-i,y+d-i);lijn(x+i,y+d-i);lijn(x+i,y+i)}};
+ const vul=(x,y,b,d,s)=>{for(let j=0,q=L/2;q<d;q+=L,j++){const a=x+L/2,c=x+b-L/2;ga(j%2?c:a,y+q);lijn(j%2?a:c,y+q,s)}};
+ o.push(`; Beamly temp tower, ${f}`,'G21','G90','M83',`M140 S${bed}`,`M104 S${Math.round(t[0])}`,'G28','M420 S1',...(w[8]?[w[8]]:[]),`M190 S${bed}`,`M109 S${Math.round(t[0])}`,'G92 E0','M107',
+  'G1 Z0.3 F600','G0 X5 Y5 F6000','G1 X5 Y'+Math.min(by-10,150)+' E9 F1200','G1 Z2 F600');
+ const breed=20+gap;let z=0;
+ const laag=()=>{z+=H;o.push(`G1 Z${n(z)} F600`)};
+ for(let l=0;l<5;l++){laag();if(l===1)o.push(`M106 S${Math.round(fan*2.55)}`);v=l?40:20;vul(x0-2,y0-2,breed+4,14)}
+ t.forEach((c,i)=>{o.push(`; floor ${i+1}`,`M104 S${Math.round(c)}`);
+  for(let l=0;l<50;l++){laag();
+   if(l<40){rand(x0,y0,10,10);rand(x0+10+gap,y0,10+(l+1)*H,10)}
+   else vul(x0,y0,breed,10,l===40?25:40)}});
+ o.push(`G1 E-${r} F2100`,`G0 Z${n(z+10)} F600`,'M104 S0','M140 S0','M107','G0 X0 Y'+(by-10)+' F6000','M84');
+ return o.join('\n')+'\n'}
+const $=id=>document.getElementById(id);
+let foto=null;
+function lithoStl([w,a,b]){const W=150,H=Math.max(2,Math.round(W*foto.height/foto.width)),c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(foto,0,0,W,H);const d=g.getImageData(0,0,W,H).data,s=w/(W-1);
+ const v=(i,j,top)=>{const k=(j*W+i)*4,l=(.299*d[k]+.587*d[k+1]+.114*d[k+2])/255;return `vertex ${(i*s).toFixed(3)} ${((H-1-j)*s).toFixed(3)} ${top?(b-l*(b-a)).toFixed(3):0}\n`};
+ const o=[],tri=(p,q,r)=>o.push('facet normal 0 0 0\nouter loop\n'+p+q+r+'endloop\nendfacet\n'),quad=(p,q,r,t)=>{tri(p,q,r);tri(p,r,t)};
+ for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){
+  quad(v(i,j+1,1),v(i+1,j+1,1),v(i+1,j,1),v(i,j,1));quad(v(i,j,0),v(i+1,j,0),v(i+1,j+1,0),v(i,j+1,0))}
+ for(let i=0;i<W-1;i++){const e=H-1;quad(v(i,0,0),v(i,0,1),v(i+1,0,1),v(i+1,0,0));quad(v(i+1,e,0),v(i+1,e,1),v(i,e,1),v(i,e,0))}
+ for(let j=0;j<H-1;j++){const e=W-1;quad(v(0,j+1,0),v(0,j+1,1),v(0,j,1),v(0,j,0));quad(v(e,j,0),v(e,j,1),v(e,j+1,1),v(e,j+1,0))}
+ return 'solid lithophane\n'+o.join('')+'endsolid lithophane\n'}
+$('foto').onchange=async e=>{const f=e.target.files[0];foto=f?await createImageBitmap(f).catch(()=>null):null;huidig()};
+let mesh=null,fout='',unit={t:false,l:false};
+try{Object.assign(unit,JSON.parse(localStorage.getItem('units')))}catch{}
+const F=c=>Math.round(c*9/5+32),inch=m=>+(m/25.4).toFixed(m<5?4:3);
+function conv(s){
+ if(unit.k)s=s.replace(/(\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))? ?°C/g,(_,a,b)=>Math.round(+a+273.15)+(b?'–'+Math.round(+b+273.15):'')+' K');
+ if(unit.t)s=s.replace(/(\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))? ?°C/g,(_,a,b)=>F(+a)+(b?'–'+F(+b):'')+' °F');
+ if(unit.l)s=s.replace(/(\d[\d,]*(?:\.\d+)?) mm\b/g,(_,a)=>inch(+a.replace(/,/g,''))+' in').replace(/([\d,]+) m$/,(_,a)=>Math.round(a.replace(/,/g,'')*3.281)+' ft');
+ return s}
+const soort=l=>unit.k&&l.includes('(°C)')?(l.startsWith('Step')?'ks':'k'):unit.t&&l.includes('(°C)')?(l.startsWith('Step')?'ds':'t'):unit.l&&l.includes('(mm)')?'l':'';
+const toon_=(x,k)=>k==='k'?Math.round(x+273.15):k==='t'?F(x):k==='ds'?+(x*1.8).toFixed(1):k==='l'?inch(x):x;
+const metrisch=(x,k)=>k==='k'?x-273.15:k==='t'?(x-32)*5/9:k==='ds'?x/1.8:k==='l'?x*25.4:x;
+const spools='3DE:c136/p181;3DHOJOR:c157-163;3D FilaPrint:c210/p238;3D Fuel:p264;3D Genius:c160;3D Jake:c209/p226-232/p91,250 g;3D Jake EcoPLA:p210-240;3D Power:p220;3D Solutech:p173;3DXTech:p295,750 g/p258-270;Acccreate:p161-201;AIO Robotics:p120,250 g;Alfawise:p152-196;Alzament:c150;Amazon Basics:p190-234;American Filament:p310-320;Amolen:p150-190;AMZ3D:p233;Anycubic:c125/p127;Artillery:c156;Atomic Filament:p272-323;AURAPOL:p225;Aurarum:p215-232,,clear;Azurefilm:p163,,clear/p232,,clear new, with core/p223,,black;Bambu Lab:p216,,high temp grey/p250,,low temp clear/p208-212,,light grey, no core/p253,,white, with core;BQ:p218,,clear;CC3D:p171;Coex3D:c190;Colorfabb:c152,750 g/p254-257,750 g/p236/p600-604,2.2 kg/p700,4.5 kg/p1050,8 kg;Colorful:p163;Comgrow:c166;Creality:p140-175,,clear/p135-207,,black/c155-185;Das Filament:p211;Devil Designs:p256;DoWell3D:p182;Duramic 3D:c136-145;EasyThreed:p53,250 g;EcoLine:p283;Eibos:p184,,clear;Elegoo:c145-171/p111-116;Ender:p88;Eryone:p187-267/c86,250 g/c156-188;Essentium:p365,750 g/p225/p918,2.5 kg/p920,4 kg;eSUN:p203,500 g,clear/p212,500 g,black/c147-175/p209-224,,clear/p240-265,,black/p224/p634,2.5 kg/p212,,eSpool+;Extrudr:p244-259;F3D:p130,200 g;FCC:p206,750 g;Fiberlogy:p260,,ABS/p322,,donut;Fiberon (PolyMaker):c168;Filament PM:p131,300 g/p208,500 g/p226-236,750 g/p224/p599,2 kg;Filanora:p178;Fillamentum:p235,750 g/p230;Flashforge:p164-173;FormFutura:p212,750 g/c155;Fusion Filaments:p162-308;GIANTARM:p181-190;Geeetech:p178-195;Gembird:c143;GNVTNTP:c156;GratKit:c155;Greeny+:c372,2.5 kg;GST3D:p200-212;Hatchbox:p225-244;Hello3D:p210;Honeycomb Drone:p183;HP 3D Printing:p187;iBOSS:p185-188,,clear;IIID MAX:p212-216,,older thick/p138,,newer thin;Inland (Micro Center):p210-224,,black/c142/c202-225,,made in Vietnam/p215,,clear;Innofil 3D:p215,750 g;iSANMATE:p152,,clear;Jamg He:c157;Jayo:p58,250 g/c120-135/p126;Jessie (Printed Solid):p297-343/c183-276;Kexcelled:c204/p240;Kingroon:p156-175/c155;Kiwi 3D:p194;KVP:p263,,clear/p337,,black;Longer:p195;MadeSolid:p345;Matter3D:c157/p155;Matter Hackers:p215,,Build/p217,,Quantum;MG Chemicals:p136,200 g/c150/p239-250;Mika3D:p61,250 g/p110,500 g/p175;MonoPrice:p221;NinjaFlex:p329,500 g;Nova3D:c38,,core only/p159,,with core;Numakers:p198-200;NuNus 3D:p195;Octave:p168;Overture:p237/c150-174;OVV3D:c76,200 g/c130;OWL:p175-230;Pinball:p170-171,,white/c140;Plastspaw:p214;Plexiwire:c91,300 g;Polyalchemy:p219,750 g;PolyMaker:p220-245/c137-172/c418-462,3 kg;Priline:p247;PrimaSelect:p222;Print Bed:c217;ProtoPasta:c84,500 g/c80,,check label;Prusament:p201/p196,,with core/p209,2 kg,with core;Qidi:p190,500 g,clear/p193,,clear;Raised 3D:p246;RatRig:p220;Redline:c171,500 g;Reprapper:p157;Rosa3D:p245;Sainsmart:p173,800 g,black/p153,800 g,white;Sakata3D:p253,,clear/p205,,grey;Siddament:c125;Siraya Tech:c176;SmartMaterials:p230-240;SMW3D:p254;Snapmaker:c148;Sovol:c145;Spectrum:p120,250 g,clear/p240,500 g,clear/p257-260,,clear/p206,,grey/p594-600,2 kg,clear/p780,4.5 kg,black/p1020,8 kg,black/c180/c420,2 kg;StrongHero 3D:p121-154;Stronghold:p205;Sunlu:p55,250 g/p95,500 g/p117-150/p154-202,,2.0/p173-202,,3.0/p223-230,,3.0 with cardboard/p284,2.7 kg;The Filament (Spectrum):p208;TM Filament:p260,,clear;TTYT3D:c121/p190;UltiMaker:p229-235,750 g/p235;Voolt3D:p190;Voxelab:p171;Voxel:p220-221;Wanhao:p267-272;Wasp:p214;Winkle HD:p219;XYZ Printing:p180,600 g;Yuaneang:p202;Ziro:p166-226;ZYLtech:p179/p94,,5-spoke'.split(';').flatMap(r=>{const [m,l]=r.split(':');return l.split('/').map(e=>{const [w,maat,...v]=e.split(','),r=w.slice(1).split('-').map(Number);
+ return {g:Math.round((r[0]+(r[1]||r[0]))/2),t:[m,maat||'1 kg',w[0]==='c'?'cardboard':'plastic',v.join(',').trim()].filter(Boolean).join(', ')+': '+w.slice(1)+' g'}})});
+const sp=document.getElementById('spsel');
+sp.innerHTML='<option value="">My own weight</option>'+spools.map(x=>`<option value="${x.g}">${x.t}</option>`).join('');
+sp.onchange=()=>{if(sp.value){document.querySelectorAll('#velden input')[1].value=sp.value;huidig()}};
+document.getElementById('velden').addEventListener('input',e=>{if(e.target===document.querySelectorAll('#velden input')[1])sp.value=''});
+function leesGcode(s){
+ const som=m=>m?m[1].split(',').reduce((a,x)=>a+parseFloat(x),0):0;
+ let g=som(s.match(/; *(?:total )?filament (?:used|weight) \[g\] *[=:] *([\d., ]+)/i)),schatting=false;
+ const cura=s.match(/;Filament used: *([\d.m, ]+)/);
+ if(!g&&cura){g=som(cura)*Math.PI*(1.75/2)**2*1.24;schatting=true}
+ let sec=+(s.match(/^;TIME:(\d+)/m)?.[1]||0);
+ const tijd=s.match(/(?:total estimated time|estimated printing time[^=\n]*)[:=] *([\ddhms ]+)/i);
+ if(tijd)sec=[...tijd[1].matchAll(/(\d+) *([dhms])/g)].reduce((a,[,n,e])=>a+n*{d:86400,h:3600,m:60,s:1}[e],0);
+ const inp=document.querySelectorAll('#velden input'),uit=[];
+ if(g>0){inp[0].value=g.toFixed(1);uit.push('weight'+(schatting?' (estimated from length, assuming 1.75 mm PLA)':''))}
+ if(sec>0){inp[2].value=(sec/3600).toFixed(2);uit.push('print time')}
+ document.getElementById('gcmsg').textContent=uit.length?'Filled in: '+uit.join(' and '):'No weight or time found. Paste the whole file, including the comment lines.';
+ if(uit.length)huidig()}
+document.getElementById('gctext').oninput=e=>e.target.value&&leesGcode(e.target.value);
+document.getElementById('gcfile').onchange=async e=>{const f=e.target.files[0];if(f)leesGcode(await f.text())};
+document.getElementById('legenda').innerHTML='<h3>Temperature legend</h3><p>A gold bar marks the filaments that suit your part.</p><p>Typical values; check your spool. Heat limit is roughly where a loaded part starts to soften.</p>'+[
+['PLA','190–220','0–60','55','Easy to print, stiff and sharp detail.','Softens in a hot car and can creep under load.'],
+['PETG','230–250','70–85','70','Tough, handles water and outdoor use fairly well.','Strings easily and scratches sooner.'],
+['ABS','230–260','90–110','95','Strong, heat resistant, can be smoothed with acetone.','Warps, smells, needs an enclosure; yellows in sun.'],
+['ASA','240–260','90–110','95','Like ABS but UV resistant: great outdoors and in cars.','Warps, needs an enclosure and ventilation.'],
+['TPU','210–240','30–60','60','Flexible and very impact resistant.','Prints slowly; difficult with Bowden extruders.'],
+['PA (nylon)','250–280','70–100','80–120','Very tough and wear resistant: gears, hinges.','Absorbs moisture fast and warps.'],
+['PC','260–300','100–120','110','Very strong and heat resistant.','Needs a very hot printer and enclosure.'],
+['PA-CF','260–300','80–100','150','Stiff, strong and dimensionally stable.','Expensive; needs a hardened nozzle and dry storage.']
+].map(([n,t,b,h,ja,nee])=>`<details class="mat"><summary><strong>${n}</strong><br>Nozzle ${t} °C, bed ${b} °C, heat limit about ${h} °C</summary><b>Why:</b> ${ja}<br><b>Why not:</b> ${nee}</details>`).join('');
+function stringStl(){const F=['0 2 1','0 3 2','4 5 6','4 6 7','0 1 5','0 5 4','1 2 6','1 6 5','2 3 7','2 7 6','3 0 4','3 4 7'];
+ return 'solid s\n'+[[0,0,0,60,10,1],[0,0,1,10,10,50],[50,0,1,10,10,50]].map(([x,y,z,b,d,h])=>{const v=[0,1].flatMap(k=>[[x,y],[x+b,y],[x+b,y+d],[x,y+d]].map(([p,q])=>`vertex ${p} ${q} ${z+k*h}\n`));
+ return F.map(f=>'facet normal 0 0 0\nouter loop\n'+f.split(' ').map(i=>v[i]).join('')+'endloop\nendfacet\n').join('')}).join('')+'endsolid s\n'}
+async function lees3mf(file){
+ const zip=fflate.unzipSync(new Uint8Array(await file.arrayBuffer())),docs={};
+ const doc=p=>docs[p]||=new DOMParser().parseFromString(fflate.strFromU8(zip[p]),'application/xml');
+ const els=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+ const hoofd=Object.keys(zip).find(k=>/^3d\/[^/]+\.model$/i.test(k)),root=doc(hoofd);
+ const schaal={micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000}[root.documentElement.getAttribute('unit')||'millimeter'];
+ const uit=[];
+ const pas=(t,p)=>{if(!t)return p;const m=t.trim().split(/\s+/).map(Number);return p.map(([x,y,z])=>[0,1,2].map(i=>x*m[i]+y*m[3+i]+z*m[6+i]+m[9+i]))};
+ function object(pad,id,ts){const o=els(doc(pad),'object').find(e=>e.getAttribute('id')===id);
+  for(const c of els(o,'component')){const pp=[...c.attributes].find(a=>a.localName==='path');object(pp?pp.value.slice(1):pad,c.getAttribute('objectid'),[c.getAttribute('transform'),...ts])}
+  const v=els(o,'vertex').map(e=>['x','y','z'].map(a=>+e.getAttribute(a)));
+  for(const t of els(o,'triangle')){let pts=['v1','v2','v3'].map(a=>v[+t.getAttribute(a)]);for(const m of ts)pts=pas(m,pts);
+   uit.push('facet normal 0 0 0\nouter loop\n'+pts.map(q=>'vertex '+q.map(n=>(n*schaal).toFixed(4)).join(' ')+'\n').join('')+'endloop\nendfacet\n')}}
+ for(const i of els(root,'item'))object(hoofd,i.getAttribute('objectid'),[i.getAttribute('transform')]);
+ if(!uit.length)throw 0;
+ return {n:uit.length,naam:file.name.replace(/\.3mf$/i,''),data:'solid m\n'+uit.join('')+'endsolid m\n'}}
+$('mfin').onchange=async e=>{const f=e.target.files[0];mesh=null;fout='';if(f){$('uit').textContent='Converting…';try{mesh=await lees3mf(f)}catch{fout='Could not read this 3MF file'}}huidig()};
+let downloads=null,huidig=()=>{};
+if(window.claude?.use)window.claude.use('downloads').then(d=>{downloads=d;huidig()});
+else downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}};
+function toon(){
+ const t=tools[location.hash.slice(1)];
+ $('menu').hidden=$('units').hidden=!!t;$('nav').hidden=$('tool').hidden=!t;
+ if(!t){huidig=()=>{};return}
+ $('fotorij').hidden=t!==tools.litho;$('mfrij').hidden=t!==tools.mf;$('svgrij').hidden=t!==tools.svg;$('txtrij').hidden=t!==tools.plaat;$('check').hidden=t!==tools.temptower&&t!==tools.iron;$('legenda').hidden=t!==tools.keuze;$('gc').hidden=t!==tools.kosten;$('gcmsg').textContent='';$('sp').hidden=t!==tools.spoel;$('spsel').value='';
+ $('titel').textContent=t.naam;$('uitleg').textContent=t.uitleg;
+ $('velden').innerHTML=t.velden.map(([l,w,h,g])=>`${g?`<h3>${g}</h3>`:''}<label>${l}${Array.isArray(w)?`<select>${w.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input type="number" step="any" min="0" value="${w}">`}</label>${h?`<small>${h}</small>`:''}`).join('');
+ const reken=()=>{const w=[...$('velden').querySelectorAll('input,select')].map((i,n)=>i.tagName==='SELECT'?i.value:i.value===''?NaN:metrisch(+i.value,soort(t.velden[n][0])));
+  $('uit').textContent=w.some(n=>typeof n==='number'&&!(n>=0))?'Fill in all fields':conv(t.reken(w));
+  const ok=!w.some(n=>typeof n==='number'&&!(n>=0)),lijst=ok&&t===tools.temptower&&temps(w.slice(2,5))&&w[1]!=='Choose your printer'&&!controle(norm(w),temps(w.slice(2,5))),lit=ok&&t===tools.litho&&foto&&w[0]>0&&w[1]>0&&w[2]>w[1];
+  const omz=t===tools.mf&&mesh,str=t===tools.string,iro=ok&&t===tools.iron&&!ironFout(w),sv=ok&&t===tools.svg&&plaatje&&w[0]>0&&w[0]<=400&&w[1]>0,pl=ok&&t===tools.plaat&&$('naam').value.trim()&&w[0]>=20&&w[0]<=400&&w[1]>0&&w[2]>0,sn=ok&&t===tools.snap&&snapY(w)>0,tl=ok&&t===tools.tol&&w[0]>=5&&w[0]<=25&&w[1]>=2&&w[1]<=20;
+  $('dl').textContent=t===tools.temptower||t===tools.iron?'Download G-code (zip)':'Download STL';
+  $('dl').hidden=!((lijst||lit||omz||str||iro||sv||pl||tl||sn)&&downloads);
+  clearTimeout(wacht);$('zichtvak').hidden=!(lijst||lit||omz||str||iro||sv||pl||tl||sn);
+  if(!$('zichtvak').hidden)wacht=setTimeout(()=>model(maak()),350);
+  const maak=()=>(sn?{filename:'snap-fit-test.stl',data:snapStl(w)}:tl?{filename:'tolerance-test.stl',data:tolStl(w)}:sv?{filename:'svg-shape.stl',data:svgStl(w)}:pl?{filename:'name-plate.stl',data:plaatStl(w)}:iro?{filename:`ironing-${w[0]}.zip`,data:fflate.zipSync({[`ironing-${w[0]}.gcode`]:fflate.strToU8(ironGcode(w))})}:omz?{filename:mesh.naam+'.stl',data:mesh.data}:str?{filename:'stringing-test.stl',data:stringStl()}:lit?{filename:'lithophane.stl',data:lithoStl(w)}:{filename:`temptower-${w[0]}.zip`,data:fflate.zipSync({[`temptower-${w[0]}.gcode`]:fflate.strToU8(gcode(norm(w)))})});
+  $('dl').onclick=()=>downloads.save(maak()).catch(()=>{$('uit').textContent='Download did not work, try again'})};
+ huidig=reken;
+ $('uitleg').textContent=conv(t.uitleg);$('velden').querySelectorAll('label+small').forEach(m=>m.previousElementSibling.append(m));
+ [...$('velden').querySelectorAll('input,select')].forEach((i,n)=>{const [l,w]=t.velden[n],k=soort(l);if(k){i.value=toon_(w,k);i.parentNode.firstChild.textContent=l.replace('(°C)',unit.k?'(K)':'(°F)').replace('(mm)','(in)')}});
+ $('velden').oninput=reken;reken();
+}
+const ICON={snap:'<path d="M3 5v14h4v-5h9v3l5-5h-5v1H7V5z"/>',tol:'<path d="M3 5h11v14H3zM6 9h5v6H6zM17 9h4v6h-4z"/>',droog:'<path d="M12 3c-4 5-6 8-6 11a6 6 0 0012 0c0-3-2-6-6-11zM9 15q1 3 4 3"/>',litho:'<path d="M3 5h18v14H3zM3 17l5-6 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/>',svg:'<path d="M4 18C6 8 14 6 20 6M2 16h4v4H2zM18 4h4v4h-4z"/>',plaat:'<path d="M3 7h18v10H3zM11 10h7M11 14h5"/><circle cx="7" cy="12" r="1.5"/>',mf:'<path d="M4 9h13l-3-3M20 15H7l3 3"/>',temptower:'<path d="M5 21h10M6 21V3h8v18M6 9h8M6 15h8M14 6l4 3h-4M18 12h3M18 16h3"/>',iron:'<path d="M3 17h18l-2-6c-1-3-3-4-6-4H8M3 17c1-4 4-6 8-6h8M6 21h2M11 21h2M16 21h2"/>',string:'<path d="M4 21V8h4v13M16 21V8h4v13M2 21h20M8 9q4 4 8 0M8 13q4 3 8 0"/>',gat:'<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',insert:'<path d="M7 4h10v4H7zM8 8h8v12H8zM8 11l8 2M8 15l8 2"/>',krimp:'<path d="M3 3l6 6M9 4v5H4M21 21l-6-6M15 20v-5h5M21 3l-6 6M15 4v5h5M3 21l6-6M9 20v-5H4"/>',keuze:'<circle cx="8" cy="8" r="5"/><circle cx="16" cy="9" r="5"/><circle cx="12" cy="16" r="5"/>',kosten:'<circle cx="12" cy="12" r="9"/><path d="M16 8c-4-3-8 0-8 4s4 7 8 4M5 11h8M5 14h7"/>',spoel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M4 17l5-3M20 17l-5-3"/>'};
+const cats={'Create and convert':['litho','svg','plaat','mf'],'Calibration':['temptower','iron','tol','string'],'Design and sizing':['gat','insert','snap','krimp'],'Cost and material':['keuze','kosten','spoel','droog']};
+$('menu').innerHTML=Object.entries(cats).map(([c,ids])=>`<div><h2>${c}</h2><div class="groep">${ids.map(k=>`<a href="#${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><strong>${tools[k].naam}</strong><span>${tools[k].kort}</span></a>`).join('')}</div></div>`).join('');
+const lamp=aan=>{$('lamp').setAttribute('aria-pressed',aan);$('lamp').parentNode.classList.toggle('uit',!aan)};
+try{lamp(localStorage.getItem('lamp')!=='off')}catch{}
+$('lamp').onclick=()=>{const aan=$('lamp').getAttribute('aria-pressed')!=='true';lamp(aan);try{localStorage.setItem('lamp',aan?'on':'off')}catch{}};
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const m=$('muis');m.hidden=false;m.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
+document.documentElement.addEventListener('pointerleave',()=>$('muis').hidden=true);
+$('velden').addEventListener('input',e=>{if(location.hash!=='#kosten'||e.target.tagName!=='SELECT')return;const w={PLA:110,PETG:130,'ABS/ASA':180}[e.target.value];if(w){$('velden').querySelectorAll('input')[3].value=w;huidig()}});
+let wacht,gl,prog,buf,aantal=0,lijnen=false,draai=[0.5,0.6],zoom=0.9,sleep=null;
+function start(){gl=$('zicht').getContext('webgl');if(!gl)return false;prog=gl.createProgram();
+ for(const [type,src] of [[gl.VERTEX_SHADER,'attribute vec3 p,n;uniform vec2 a;uniform float z,v,f;varying float l;vec3 t(vec3 q){q.xy=mat2(cos(a.x),sin(a.x),-sin(a.x),cos(a.x))*q.xy;return vec3(q.x,q.y*sin(a.y)+q.z*cos(a.y),q.y*cos(a.y)-q.z*sin(a.y));}void main(){vec3 r=t(p);l=mix(.25+.75*abs(dot(t(n),normalize(vec3(-.3,.5,-.8)))),.55+.45*(p.z+.5),f);gl_Position=vec4(r.x*z/v,r.y*z,r.z*.5,1.);}'],
+  [gl.FRAGMENT_SHADER,'precision mediump float;varying float l;void main(){gl_FragColor=vec4(vec3(1.,.78,.24)*l,1.);}']]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh)}
+ gl.linkProgram(prog);gl.useProgram(prog);buf=gl.createBuffer();gl.enable(gl.DEPTH_TEST);return true}
+function teken(){if(!gl||!aantal)return;const c=$('zicht'),b=c.clientWidth,h=c.clientHeight;if(c.width!==b||c.height!==h){c.width=b;c.height=h}
+ gl.viewport(0,0,b,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const u=n=>gl.getUniformLocation(prog,n);gl.uniform2f(u('a'),...draai);gl.uniform1f(u('z'),zoom);gl.uniform1f(u('v'),b/h||1);gl.uniform1f(u('f'),lijnen?1:0);
+ gl.drawArrays(lijnen?gl.LINES:gl.TRIANGLES,0,aantal)}
+function punten(obj){
+ if(obj.filename.endsWith('.zip')){const t=fflate.strFromU8(Object.values(fflate.unzipSync(obj.data))[0]),uit=[];let x=0,y=0,z=0;
+  for(const r of t.split('\n')){if(!/^G[01] /.test(r))continue;const g={};for(const m of r.matchAll(/([XYZE])(-?[\d.]+)/g))g[m[1]]=+m[2];const nx=g.X??x,ny=g.Y??y,nz=g.Z??z;
+   if(g.E>0&&(nx!==x||ny!==y))uit.push([x,y,z],[nx,ny,nz]);x=nx;y=ny;z=nz}return {p:uit,l:true}}
+ return {p:(obj.data.match(/vertex [^\n]+/g)||[]).map(r=>r.split(' ').slice(1).map(Number)),l:false}}
+function model(obj){if(!gl&&!start()){$('zichtmsg').textContent='Your browser cannot show the preview.';return}
+ const {p,l}=punten(obj),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q of p)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k])}
+ const mid=lo.map((v,k)=>(v+hi[k])/2),r=Math.hypot(...hi.map((v,k)=>v-lo[k]))/2||1,data=new Float32Array(p.length*6);
+ p.forEach((q,i)=>{for(let k=0;k<3;k++)data[i*6+k]=(q[k]-mid[k])/r});
+ if(!l)for(let i=0;i<p.length;i+=3){const [a,b,c]=p.slice(i,i+3),u=b.map((v,k)=>v-a[k]),w=c.map((v,k)=>v-a[k]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],m=Math.hypot(...n)||1;
+  for(let j=0;j<3;j++)data.set(n.map(v=>v/m),(i+j)*6+3)}
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ for(const [naam,off] of [['p',0],['n',12]]){const loc=gl.getAttribLocation(prog,naam);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,24,off)}
+ aantal=p.length;lijnen=l;teken()}
+$('zicht').onpointerdown=e=>{sleep=[e.clientX,e.clientY];e.target.setPointerCapture(e.pointerId)};
+$('zicht').onpointerup=$('zicht').onpointercancel=()=>sleep=null;
+$('zicht').onpointermove=e=>{if(!sleep)return;draai[0]+=(e.clientX-sleep[0])*.01;draai[1]=Math.max(-1.57,Math.min(1.57,draai[1]+(e.clientY-sleep[1])*.01));sleep=[e.clientX,e.clientY];teken()};
+$('zicht').addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.3,Math.min(6,zoom*(e.deltaY<0?1.1:.9)));teken()},{passive:false});
+addEventListener('resize',teken);
+const leg=$('legenda').innerHTML;
+const past={'Decoration or prototype':['PLA','PETG'],'Outdoors in sun and rain':['ASA','PETG'],'Inside a car or near heat':['ASA','ABS','PC','PA-CF'],'Clips, hinges, functional parts':['PETG','PA (nylon)'],'Flexible parts':['TPU'],'High load and wear':['PA-CF','PA (nylon)','PC']};
+function markeer(){const s=$('velden').querySelector('select'),lijst=s&&past[s.value]||[];
+ document.querySelectorAll('#legenda details').forEach(d=>{const i=lijst.indexOf(d.querySelector('strong').textContent);d.classList.toggle('past',i>=0);d.open=i===0})}
+$('velden').addEventListener('input',e=>{if(location.hash!=='#temptower'||e.target!==$('velden').querySelector('select'))return;
+ const i=$('velden').querySelectorAll('input,select'),p=FIL[e.target.value];i[2].value=toon_(p[0],soort('(°C)'));i[3].value=toon_(p[1],soort('(°C)'));huidig()});
+$('velden').addEventListener('change',()=>{if(location.hash==='#keuze')markeer()});
+addEventListener('hashchange',()=>setTimeout(()=>{if(location.hash==='#keuze')markeer()}));
+setTimeout(()=>{if(location.hash==='#keuze')markeer()});
+function zet(){$('legenda').innerHTML=conv(leg);document.querySelectorAll('#units button').forEach(b=>b.setAttribute('aria-pressed',!(unit.k&&b.dataset.k==='t')&&unit[b.dataset.k]===!!b.dataset.v))}
+$('units').onclick=e=>{const b=e.target.closest('button');if(!b)return;unit[b.dataset.k]=!!b.dataset.v;if(b.dataset.k==='t')unit.k=false;try{localStorage.setItem('units',JSON.stringify(unit))}catch{}zet()};
+zet();
+$('geheim').onclick=()=>{unit.k=!unit.k;try{localStorage.setItem('units',JSON.stringify(unit))}catch{}zet();toon()};
+{const sec=$('tool'),uitkomst=[$('uit'),$('dl'),$('zichtvak')],links=document.createElement('div'),rechts=document.createElement('aside');links.className='links';rechts.className='rechts';
+ rechts.innerHTML='<div class="kop">Result</div><div class="inhoud"></div>';links.append(...sec.childNodes);rechts.lastChild.append(...uitkomst);sec.append(links,rechts)}
+addEventListener('hashchange',toon);toon();
+</script>
+</body>
+</html>
